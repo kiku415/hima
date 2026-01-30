@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ひま？</title>
+    <style>
+        /* --- デザインの設定 --- */
+        body {
+            background-color: #000; /* 真っ黒な背景 */
+            color: #fff;
+            margin: 0;
+            overflow: hidden; /* 画面からはみ出た文字を隠す */
+            font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh; /* 画面いっぱいの高さ */
+        }
+
+        /* 流れるコメントのエリア */
+        #comment-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* 文字をクリックしても邪魔にならないように */
+            z-index: 1;
+        }
+
+        /* 流れる文字のスタイル */
+        .comment {
+            position: absolute;
+            white-space: nowrap;
+            font-weight: bold;
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 2px 2px 0 #000; /* 文字が見やすいように影をつける */
+        }
+
+        /* 真ん中の「ひま」ボタン */
+        #hima-btn {
+            z-index: 10;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #fff;
+            color: #000;
+            border: none;
+            font-size: 24px;
+            font-weight: bold;
+            font-family: "Yu Mincho", "MS PMincho", serif; /* 明朝体でシュールに */
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5); /* ぼんやり光らせる */
+            transition: transform 0.1s;
+        }
+        #hima-btn:active {
+            transform: scale(0.95); /* 押した時にちょっと縮む */
+        }
+
+        /* 下の入力エリア */
+        #input-area {
+            position: absolute;
+            bottom: 30px;
+            z-index: 10;
+            display: flex;
+            gap: 10px;
+            width: 90%;
+            max-width: 400px;
+        }
+        input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 20px;
+            border: none;
+            outline: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+        button.send-btn {
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: none;
+            background: #fff;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="comment-layer"></div>
+
+    <button id="hima-btn">ひま</button>
+
+    <div id="input-area">
+        <input type="text" id="msg-input" placeholder="独り言...">
+        <button class="send-btn" onclick="sendUserComment()">流す</button>
+    </div>
+
+    <script>
+        // --- プログラムの設定 ---
+
+        // コメントを流す関数
+        function spawnComment(text, color = 'white') {
+            const layer = document.getElementById('comment-layer');
+            const comment = document.createElement('div');
+            comment.innerText = text;
+            comment.className = 'comment';
+            
+            // 色を変える（レア演出用）
+            if (color !== 'white') {
+                comment.style.color = color;
+            }
+
+            // 出現位置（高さ）をランダムに
+            const randomTop = Math.floor(Math.random() * (window.innerHeight - 50));
+            comment.style.top = randomTop + 'px';
+            
+            // スタート位置（画面の右端の外）
+            comment.style.left = '100%';
+
+            layer.appendChild(comment);
+
+            // アニメーション（右から左へ動かす）
+            let position = window.innerWidth;
+            const speed = 3 + Math.random() * 3; // スピードもちょっとランダムに
+
+            function move() {
+                position -= speed;
+                comment.style.left = position + 'px';
+
+                // 画面の左端（-200px）まで行ったら消す
+                if (position < -200) {
+                    comment.remove();
+                } else {
+                    requestAnimationFrame(move);
+                }
+            }
+            move();
+        }
+
+        // ボタンを押した時の動作
+        document.getElementById('hima-btn').addEventListener('click', () => {
+            spawnComment('ひま', '#ffffcc'); // ちょっと黄色い文字
+        });
+
+        // 入力欄でエンターキーを押した時
+        document.getElementById('msg-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendUserComment();
+        });
+
+        // 自分のコメントを流す
+        function sendUserComment() {
+            const input = document.getElementById('msg-input');
+            const text = input.value;
+            if (text.trim() === "") return; // 空っぽなら何もしない
+            
+            spawnComment(text, '#ffcccc'); // 自分の文字はちょっと赤くする
+            input.value = ""; // 入力欄を空にする
+        }
+
+        // --- 寂しくないようにボットを流す（シミュレーション） ---
+        const fakeComments = [
+            "お腹すいた", "宿題だるい", "誰かいる？", "ひまーーーー", 
+            "眠い", "風呂入るのめんどい", "人生", "草", "ｗｗｗ", 
+            "明日学校やだな", "あ", "なんやこれ", "虚無"
+        ];
+
+        // 0.5秒〜2秒に1回、ランダムに誰かが喋ったフリをする
+        function loopFakeComments() {
+            const randomDelay = 500 + Math.random() * 2000;
+            setTimeout(() => {
+                const randomText = fakeComments[Math.floor(Math.random() * fakeComments.length)];
+                spawnComment(randomText);
+                loopFakeComments(); // 繰り返し
+            }, randomDelay);
+        }
+        
+        // ページを開いたらボットを開始
+        loopFakeComments();
+
+    </script>
+</body>
+</html>
